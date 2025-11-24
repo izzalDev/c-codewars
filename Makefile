@@ -1,9 +1,12 @@
 # Compiler
 CC = gcc
 
+INCLUDES = -Iinclude -I/opt/homebrew/include
+LIBS     = -L/opt/homebrew/lib -lcriterion
+
 # Flags
-CFLAGS = -Wextra -Iinclude -c   # -c supaya hanya compile .c -> .o
-LDFLAGS = -lcriterion
+CFLAGS = -Wextra $(INCLUDES) -c   # -c supaya hanya compile .c -> .o
+LDFLAGS = $(LIBS) 
 
 # Source & Test files
 SRC = $(wildcard src/*.c)
@@ -38,3 +41,5 @@ test: $(TEST_EXEC)
 # Clean
 clean:
 	rm -rf $(BUILD_DIR)
+
+.PHONY: clean test
