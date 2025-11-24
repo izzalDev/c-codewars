@@ -2,7 +2,7 @@
 CC = gcc
 
 # Flags
-CFLAGS = -Wextra -Iinclude
+CFLAGS = -Wextra -Iinclude -c   # -c supaya hanya compile .c -> .o
 LDFLAGS = -lcriterion
 
 # Source & Test files
@@ -11,24 +11,30 @@ TESTS = $(wildcard test/*_test.c)
 
 # Output directories
 BUILD_DIR = build
-TEST_BUILD_DIR = $(BUILD_DIR)/test
+OBJ_DIR = $(BUILD_DIR)/obj
+OBJ_FILES = $(patsubst %.c,$(OBJ_DIR)/%.o,$(SRC) $(TESTS))
+TEST_EXEC = $(BUILD_DIR)/all_tests
+
+# Ensure object dir exists
+$(shell mkdir -p $(OBJ_DIR))
 
 # Targets
-all: test
+all: $(TEST_EXEC) test
 
-# Compile test executables
-$(TEST_BUILD_DIR)/%: test/%.c $(SRC)
-	@mkdir -p $(TEST_BUILD_DIR)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+# Compile .c -> .o
+$(OBJ_DIR)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $< -o $@
 
-# Default target: run all tests
-test: $(patsubst test/%.c,$(TEST_BUILD_DIR)/%,$(TESTS))
+# Link all object files into single executable
+$(TEST_EXEC): $(OBJ_FILES)
+	$(CC) $^ -o $@ $(LDFLAGS)
+
+# Run tests
+test: $(TEST_EXEC)
 	@echo "Running all tests..."
-	@for t in $(TEST_BUILD_DIR)/*; do \
-		echo "=== Running $$t ==="; \
-		$$t; \
-	done
+	@./$(TEST_EXEC)
 
-# Clean build artifacts
+# Clean
 clean:
 	rm -rf $(BUILD_DIR)
